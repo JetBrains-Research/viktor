@@ -29,18 +29,18 @@ Installation
 The latest version of `viktor` is available on [Maven Central][maven-central].
 If you're using Gradle, just add the following to your `build.gradle` dependencies:
 ```groovy
-implementation 'org.jetbrains.bio:viktor:2.0.0'
+implementation 'org.jetbrains.bio:viktor:2.0.1'
 ```
 or, equivalently, add the following to your `build.gradle.kts` dependencies:
 ```kotlin
-implementation("org.jetbrains.bio:viktor:2.0.0")
+implementation("org.jetbrains.bio:viktor:2.0.1")
 ```
 With Maven, use the dependency
 ```xml
 <dependency>
     <groupId>org.jetbrains.bio</groupId>
     <artifactId>viktor</artifactId>
-    <version>2.0.0</version>
+    <version>2.0.1</version>
 </dependency>
 ```
 
@@ -48,7 +48,7 @@ With Maven, use the dependency
 Versions
 --------
 
-* Viktor `2.0.0` relies fully on [Java Vector API](https://openjdk.org/jeps/448) and requires at least Java 21.
+* Viktor `2.0.1` relies fully on [Java Vector API](https://openjdk.org/jeps/448) and requires at least Java 21.
   - Supports Vector API acceleration on all Java compatible platforms.
   - `--add-modules jdk.incubator.vector` is required since the API is still in incubator.
 

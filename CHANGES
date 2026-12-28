@@ -3,6 +3,13 @@ viktor Changelog
 
 Here you can see the full list of changes between each viktor release.
 
+Version 2.0.1
+
+Released on December 28, 2026
+
+- Vectorized element-wise `logAddExp`/`logAddExpAssign`
+
+
 Version 2.0.0
 -------------
 
