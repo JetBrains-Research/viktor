@@ -39,7 +39,14 @@ tasks.named<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>("compileTestKotlin"
 }
 
 repositories {
-    mavenCentral()
+    // On CI route through JetBrains cache-redirector to avoid Maven Central 429 rate limits.
+    // Skipped locally so IDEA Gradle import isn't slowed by the extra hop. CI is detected via -PbuildCounter,
+    // which TeamCity always passes (-PbuildCounter=%build.counter%) and which is absent for local builds / IDEA import.
+    if (project.hasProperty("buildCounter") || System.getenv("TEAMCITY_VERSION") != null) {
+        maven("https://cache-redirector.jetbrains.com/maven-central")
+    } else {
+        mavenCentral()
+    }
 }
 
 dependencies {
