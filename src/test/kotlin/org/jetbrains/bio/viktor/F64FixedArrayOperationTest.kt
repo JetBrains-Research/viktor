@@ -72,4 +72,31 @@ class F64FixedArrayOperationTest {
         Assert.assertEquals("[nan, inf, -inf, 42]", v.toString())
     }
 
+    @Test fun logAddExpSpecialValues() {
+        // Large enough for F64LargeDenseArray, length not a multiple of any
+        // SIMD species, special values in both vectorized body and scalar tail
+        val n = 259
+        val a = F64Array(n) { it * 0.1 - 12.0 }
+        val b = F64Array(n) { 6.0 - it * 0.1 }
+        for (pos in intArrayOf(0, 1, 2, 3, 4, 5, n - 3, n - 2, n - 1)) {
+            a[pos] = Double.NEGATIVE_INFINITY
+            b[pos] = Double.NEGATIVE_INFINITY
+        }
+        a[6] = Double.NEGATIVE_INFINITY            // one zero probability
+        b[7] = Double.NEGATIVE_INFINITY
+        a[8] = Double.POSITIVE_INFINITY
+        b[9] = Double.POSITIVE_INFINITY
+        a[10] = Double.NaN
+        b[11] = Double.NaN
+
+        val expected = DoubleArray(n) { a[it] logAddExp b[it] }
+
+        val copied = a logAddExp b
+        val assigned = a.copy().apply { logAddExpAssign(b) }
+        for (i in 0 until n) {
+            Assert.assertEquals("logAddExp at $i", expected[i], copied[i], 1e-12)
+            Assert.assertEquals("logAddExpAssign at $i", expected[i], assigned[i], 1e-12)
+        }
+    }
+
 }

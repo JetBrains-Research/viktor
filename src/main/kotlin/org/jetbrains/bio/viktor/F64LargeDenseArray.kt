@@ -89,4 +89,24 @@ internal class F64LargeDenseArray(
         else
             super.logSumExp()
 
+    override fun logAddExpAssign(other: F64Array) {
+        if ((forceVectorApi() || !isAarch64()) && other is F64LargeDenseArray) {
+            checkShape(other)
+            VectorApiSpeedups.unsafeLogAddExp(data, offset, data, offset, other.data, other.offset, length)
+        } else {
+            super.logAddExpAssign(other)
+        }
+    }
+
+    override fun logAddExp(other: F64Array): F64FlatArray {
+        return if ((forceVectorApi() || !isAarch64()) && other is F64LargeDenseArray) {
+            checkShape(other)
+            val dst = DoubleArray(length)
+            VectorApiSpeedups.unsafeLogAddExp(dst, 0, data, offset, other.data, other.offset, length)
+            create(dst, 0, length)
+        } else {
+            super.logAddExp(other)
+        }
+    }
+
 }

@@ -308,4 +308,52 @@ object VectorApiSpeedups {
         return max + ln(sum)
     }
 
+    /**
+     * Computes log(exp(a) + exp(b)) element-wise for two source arrays,
+     * which is the numerically stable way to add two log-space values:
+     *
+     *     max(a, b) + log1p(exp(-|a - b|))
+     *
+     * Lanes where the maximum is infinite take the maximum directly, since
+     * the formula would produce NaN from `Inf - Inf`: this yields -Inf for
+     * two zero probabilities and +Inf whenever either argument is +Inf,
+     * matching the scalar [logAddExp] contract.
+     *
+     * Implemented using Vector API for SIMD operations.
+     */
+    fun unsafeLogAddExp(
+        dst: DoubleArray,
+        dstOffset: Int,
+        src1: DoubleArray,
+        src1Offset: Int,
+        src2: DoubleArray,
+        src2Offset: Int,
+        size: Int
+    ) {
+        val species = DoubleVector.SPECIES_PREFERRED
+        val upperBound = size - (size % species.length())
+
+        // Process elements in chunks using SIMD operations
+        run {
+            var i = 0
+            while (i < upperBound) {
+                val v1 = DoubleVector.fromArray(species, src1, src1Offset + i)
+                val v2 = DoubleVector.fromArray(species, src2, src2Offset + i)
+                val vMax = v1.max(v2)
+                val v = v1.sub(v2).abs().neg()
+                    .lanewise(VectorOperators.EXP)
+                    .lanewise(VectorOperators.LOG1P)
+                    .add(vMax)
+                v.blend(vMax, vMax.test(VectorOperators.IS_INFINITE))
+                    .intoArray(dst, dstOffset + i)
+                i += species.length()
+            }
+        }
+
+        // Process remaining elements
+        for (i in upperBound..<size) {
+            dst[dstOffset + i] = src1[src1Offset + i] logAddExp src2[src2Offset + i]
+        }
+    }
+
 }
