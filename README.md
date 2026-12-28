@@ -109,6 +109,9 @@ Publishing to [Maven Central][maven-central] is currently done via a dedicated
 build configuration of an internal TeamCity server. This allows us
 to deploy a cross-platform version.
 
+After the publish is done, one should explicitly publish the version on
+[the Central Portal deployments page](https://central.sonatype.com/publishing/deployments).
+
 Documentation
 ----
 
